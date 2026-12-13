@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b45">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rotina">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Minha Rotina</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#161616,#f1efec);--mut:light-dark(#5f5c58,#a9a6a1);--line:light-dark(#e7e3dd,#2c2b2a);--soft:light-dark(#f5f2ee,#1d1c1b);--hero:#ff6b45;--on:#1c0b05;--acc:light-dark(#d8431d,#ff8a68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--hero);color:var(--on);padding:22px 16px 26px}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:500}
+.chip{border:2px solid var(--on);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600;background:none;color:var(--on);min-height:32px}
+.now{margin-top:18px}
+.now small{display:block;font-size:14px;font-weight:600;opacity:.8}
+.now h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:4px 0 6px;font-weight:700}
+.now p{margin:0;max-width:60ch}
+.prog{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:600}
+.bar{flex:1;height:12px;border-radius:99px;background:rgba(28,11,5,.18);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--on);border-radius:99px;transition:width .3s}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto}
+nav button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:48px;font-weight:600;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+main{padding:20px 16px 60px}
+h2{font-size:22px;margin:28px 0 10px;line-height:1.15}
+h2:first-child{margin-top:4px}
+.mut{color:var(--mut);font-size:14px}
+.status{font-size:13px;opacity:.85}
+.list{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl time{font-weight:700;font-variant-numeric:tabular-nums}
+.tl b{display:block;font-weight:600}
+.tl span{color:var(--mut);font-size:15px}
+.tl li.cur{background:var(--soft);margin:0 -16px;padding:12px 16px;border-left:5px solid var(--acc)}
+.tl li.past{opacity:.5}
+.hb{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;min-height:56px}
+.box{flex:none;width:28px;height:28px;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;margin-top:1px}
+.hb[aria-checked=true] .box{background:var(--ink)}
+.hb[aria-checked=true] .box::after{content:"";width:12px;height:7px;border:solid var(--bg);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.hb[aria-checked=true] b{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mut)}
+.hb b{display:block;font-weight:600}
+.tx>span{display:block;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:0 8px;margin-left:6px;color:var(--mut);vertical-align:2px}
+.card{background:var(--soft);border-radius:14px;padding:16px;margin:12px 0}
+.big{font-size:40px;font-weight:700;line-height:1}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.week div{background:var(--soft);border-radius:12px;padding:10px 2px}
+.week .td{outline:2.5px solid var(--acc)}
+.week small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.week strong{display:block;font-size:18px}
+.dot{height:8px;border-radius:99px;background:var(--line);margin:8px 6px 0;overflow:hidden}
+.dot i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .mut{text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:2px solid var(--ink);background:none;border-radius:12px;padding:10px 16px;min-height:46px;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.timer{font-size:clamp(64px,22vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;margin:10px 0}
+.hbar{display:grid;grid-template-columns:70px minmax(0,1fr) 60px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.hbar div{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--acc)}
+.ph{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;width:100%;text-align:left;background:none}
+.ph[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.ph b{font-size:18px}
+
+.ctl{display:flex;align-items:center;gap:14px;margin:8px 0 4px}
+.play{width:84px;height:84px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+textarea{width:100%;min-height:110px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.tips li{margin:8px 0}
+
+.setup{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:28px 16px;display:none}
+.setup.on{display:block}
+.setup h1{font-size:34px;line-height:1.05;margin:0 0 12px}
+.campo{margin:12px 0}.campo label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.txt{width:100%;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:48px}
+.erro{color:var(--acc);font-weight:600;margin-top:10px}
+details summary{cursor:pointer;font-weight:600;padding:10px 0}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(22px + env(safe-area-inset-top))}
+
+</style>
+</head>
+<body>
+<div id="app"><header><div class="wrap"><div class="now"><h1>Minha Rotina</h1></div></div></header></div>
+
+<div class="setup" id="setup"><div class="wrap">
+  <h1>Conectar à planilha</h1>
+  <p>Abra neste aparelho o link de configuração que o Apps Script gerou (a função <b>gerarChave</b>). Ele conecta sozinho.</p>
+  <p class="mut">Depois disso o app lembra, e você pode apagar a mensagem em que mandou o link.</p>
+  <details>
+    <summary>Prefiro colar os dados à mão</summary>
+    <div class="campo"><label for="inApi">Endereço do script (termina em /exec)</label><input class="txt" id="inApi" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="campo"><label for="inChave">Chave secreta</label><input class="txt" id="inChave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <button class="btn pri" id="bConectar">Conectar</button>
+  </details>
+  <div class="erro" id="setupErro"></div>
+  <div class="btns" style="margin-top:24px"><button class="btn" data-local="1">Usar só neste aparelho por enquanto</button></div>
+</div></div>
+
+<script>
+{
+
+let timer=null;
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('rot_'+k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('rot_'+k,JSON.stringify(v))}catch(e){}}};
+let S=LS.get('estado',null)||{};
+S.phase=Number(S.phase)||1;for(const k of ['log','foco','mensal','semana'])S[k]=S[k]&&typeof S[k]==='object'?S[k]:{};
+let U=LS.get('u',{}),FILA=LS.get('fila',[]),lastSync=LS.get('ultima',0),CFG=LS.get('cfg',null),syncing=false,syncErr='',syncT=null,desc=false;
+const getK=k=>{if(k==='cfg')return{phase:S.phase};if(k==='mensal')return S.mensal;const [t,d]=k.split(':');return S[t]?S[t][d]:undefined};
+const setK=(k,v)=>{if(k==='cfg')S.phase=Number(v&&v.phase)||1;else if(k==='mensal')S.mensal=v&&typeof v==='object'?v:{};else{const [t,d]=k.split(':');if(S[t])S[t][d]=v}};
+const keys=()=>['cfg','mensal',...['log','foco','semana'].flatMap(t=>Object.keys(S[t]).map(d=>t+':'+d))];
+const js=k=>JSON.stringify(getK(k)??null);
+const SNAP={};keys().forEach(k=>SNAP[k]=js(k));
+function persist(){LS.set('estado',S);LS.set('u',U);LS.set('fila',FILA)}
+function save(){
+  const now=Date.now();
+  for(const k of keys()){const j=js(k);if(SNAP[k]!==j){SNAP[k]=j;U[k]=now;if(!FILA.includes(k))FILA.push(k)}}
+  persist();clearTimeout(syncT);syncT=setTimeout(sync,1500);setStatus();
+}
+const apiValida=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+function salvarCfg(api,chave){
+  api=String(api||'').trim();chave=String(chave||'').trim();
+  if(!apiValida(api)){setErro('Endereço inválido: precisa ser https://script.google.com/macros/s/…/exec');return false}
+  if(chave.length<20){setErro('Chave muito curta. Copie a chave inteira.');return false}
+  CFG={api,chave};LS.set('cfg',CFG);return true;
+}
+(()=>{const h=location.hash.slice(1);if(!h)return;const p=new URLSearchParams(h);if(p.get('api')&&p.get('chave'))salvarCfg(p.get('api'),p.get('chave'));history.replaceState(null,'',location.pathname+location.search)})();
+window.addEventListener('hashchange',()=>{if(/chave=/.test(location.hash))location.reload()});
+async function chamar(itens){
+  const r=await fetch(CFG.api,{method:'POST',redirect:'follow',cache:'no-store',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({chave:CFG.chave,acao:'sync',itens})});
+  if(!r.ok)throw new Error('REDE '+r.status);
+  const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.erro),{servidor:true});return j.dados||{};
+}
+async function sync(forcar){
+  if(!CFG||syncing)return;
+  syncing=true;setStatus();
+  const itens=FILA.map(k=>({k,v:SNAP[k]??js(k),u:U[k]||0}));
+  try{
+    const dados=await chamar(itens);
+    FILA=FILA.filter(k=>{const i=itens.find(x=>x.k===k);return !i||(U[k]||0)>i.u});
+    let mudou=false;
+    for(const [k,o] of Object.entries(dados)){
+      if(!o||!(o.u>(U[k]||0)))continue;
+      let v;try{v=JSON.parse(o.v)}catch(e){continue}
+      setK(k,v);U[k]=o.u;SNAP[k]=js(k);mudou=true;
+    }
+    lastSync=Date.now();LS.set('ultima',lastSync);syncErr='';persist();
+    if((mudou||forcar)&&!timer&&document.activeElement?.tagName!=='TEXTAREA')render();
+  }catch(e){
+    syncErr=e.servidor?e.message.replace(/^\w+: /,''):'Sem internet, salvo no aparelho';
+    if(e.servidor&&/^CHAVE/.test(e.message))showSetup(syncErr);
+  }
+  syncing=false;setStatus();
+}
+function statusText(){
+  if(!CFG)return 'Salvo só neste aparelho';
+  if(syncing)return 'Sincronizando…';
+  if(syncErr)return syncErr+(FILA.length?' · '+FILA.length+' pendente(s)':'');
+  return FILA.length?'Salvando…':'Sincronizado';
+}
+function setStatus(){document.querySelectorAll('[data-sv]').forEach(el=>el.textContent=statusText())}
+const $=id=>document.getElementById(id);
+function setErro(t){const e=$('setupErro');if(e)e.textContent=t}
+function showSetup(msg){setErro(msg||'');$('setup').classList.add('on')}
+function hideSetup(){$('setup').classList.remove('on');render()}
+async function conectar(){
+  if(!salvarCfg($('inApi').value,$('inChave').value))return;
+  setErro('Testando…');
+  try{await chamar([]);$('inChave').value='';hideSetup();save();sync(true)}
+  catch(e){if(e.servidor&&/^CHAVE/.test(e.message)){CFG=null;try{localStorage.removeItem('rot_cfg')}catch(x){}}setErro(e.servidor?e.message.replace(/^\w+: /,''):'Sem internet. Tente de novo.')}
+}
+let lock=null;
+async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const thirdSun=d=>d.getDay()===0&&d.getDate()>=15&&d.getDate()<=21;
+const firstSat=d=>d.getDay()===6&&d.getDate()<=7;
+
+function rot(d){
+  const w=d.getDay();
+  const R={1:'Lavar roupa',2:'Pano em bancadas e armários',3:'Aspirar e passar pano no chão',5:'Lixo + 2ª máquina de roupa (se precisar)',6:'Faxina: 2 banheiros, roupa de cama, chão todo e varrer a sacada'};
+  let t=R[w]||null;
+  if(t&&firstSat(d))t+=' + lavar a sacada e limpar as janelas (mensal)';
+  return t;
+}
+
+const HABITS=[
+ {id:'oracao',t:()=>'Oração e Bíblia',m:'Mínimo: 1 capítulo ou 5 min',when:()=> 'req'},
+ {id:'academia',t:w=>w===6?'Treino extra':'Academia',m:'Mínimo: 20 min de esteira ou bike',when:w=>[1,2,3,4].includes(w)?'req':w===6?'opt':null},
+ {id:'pedal',t:()=>'Pedal ou caminhada',m:'Leve, pelo fôlego',when:w=>w===0?'opt':null},
+ {id:'casa',t:()=>'15 min de casa',m:'Mínimo: só a louça',when:w=>w===6?null:'req'},
+ {id:'casadia',t:(w,p,d)=>'Casa: '+rot(d),m:'Metade já conta',when:(w,p,d)=>rot(d)?'req':null},
+ {id:'estudo',t:(w,p)=>w===2&&p>=2?'Estudo: SAP (45 min)':'Estudo: C# (45 min)',m:'Mínimo: 10 min, só abrir o curso',when:w=>[1,2,3].includes(w)?'req':null},
+ {id:'baixo',t:()=>'Contrabaixo',m:'Mínimo: 5 min de escala',when:(w,p)=>p>=2&&[2,5,6,0].includes(w)?'req':null},
+ {id:'leitura',t:()=>'Ler um livro',m:'Mínimo: 2 páginas',when:(w,p)=>p>=2?'req':null},
+ {id:'alemao',t:()=>'Alemão',m:'Mínimo: 1 aula curta',when:(w,p)=>p>=3&&(w===6||w===0)?'req':null},
+ {id:'plano',t:()=>'Planejar a semana',m:'20 min, aba Fases',when:w=>w===0?'req':null},
+ {id:'lazer',t:()=>'Descansar sem culpa',m:'Está no plano. Descansar é cumprir o plano.',when:()=> 'req'},
+ {id:'dormir',t:()=>'Na cama às 22:30',m:'Celular longe da cama',when:w=>w<=4?'req':null},
+];
+const habitsFor=(d,p)=>HABITS.map(h=>({h,k:h.when(d.getDay(),p,d)})).filter(x=>x.k).map(x=>({id:x.h.id,t:x.h.t(d.getDay(),p,d),m:x.h.m,opt:x.k==='opt'}));
+
+function blocks(d,p){
+  const w=d.getDay(),b=[],car=p>=3?'Áudio do alemão, se o curso der pra só ouvir. Senão, Bíblia em áudio ou podcast.':'Bíblia em áudio, louvor ou podcast.';
+  if(w>=1&&w<=5){
+    b.push(['06:00','Acordar, café e oração','10 min com Deus antes de pegar o celular. Esvazia a lava-louça enquanto o café passa.']);
+    b.push(['06:50','Trajeto de carro',car]);
+    b.push(['07:30','Trabalho','']);
+    b.push(['12:30','Almoço','Depois de comer, 15 min de caminhada'+(p>=2?' ou 10 páginas do livro.':'.')]);
+    b.push(['13:36','Trabalho','']);
+    b.push(['17:00','Volta pra casa',car]);
+    if(w===5){
+      b.push(['18:10','Tarefa da casa','Lixo e 2ª máquina de roupa, se precisar.']);
+      b.push(['19:00','Noite livre','Sair, noiva, jogo, série. É descanso planejado.'+(p>=2?' Encaixa 30 min de baixo quando quiser.':'')]);
+    }else{
+      b.push(['18:10','Chegou', w===1?'Roupa na máquina e já sai. Nada de sentar no sofá.':'Troca de roupa e já sai. Nada de sentar no sofá.']);
+      b.push(['18:20','Academia','10 min a pé. Treino até 19:30.']);
+      b.push(['19:40',w===4?'Banho e janta rápida':'Banho e janta','Sobra do almoço + um pratão de salada.'+(w===1?' Estende a roupa.':'')]);
+      if(w===4)b.push(['20:00','Célula','']);
+      else{
+        b.push(['20:20','15 min de casa',(rot(d)?rot(d)+'. ':'')+'Louça na máquina, bancada, guardar o que saiu do lugar.']);
+        b.push(['20:40',w===2&&p>=2?'Estudo: SAP':'Estudo: C#','45 min. Você só precisa começar.']);
+        b.push(['21:25','Lazer sem culpa',w===2&&p>=2?'20 min de baixo, depois o que quiser.':'Jogo, série, o que quiser. Está no plano.']);
+      }
+    }
+    if(w!==5){b.push(['22:00','Desacelerar',p>=2?'Sem tela. Livro na cama.':'Sem tela. Separa o lanche de amanhã.']);b.push(['22:30','Dormir',''])}
+  }else if(w===6){
+    b.push(['08:00','Acordar com calma e oração','']);
+    b.push(['08:30','Treino extra (opcional)','Academia ou pedal. Conta como 5º treino da semana.']);
+    b.push(['10:00','Faxina da semana',rot(d)+'.']);
+    b.push(['12:00','Tarde livre','Noiva, sair, descansar.'+(p>=2?' 30 min de baixo.':'')+(p>=3?' 30 min de alemão.':'')]);
+    b.push(['19:00','Culto dos jovens','']);
+  }else{
+    if(thirdSun(d)){b.push(['06:30','Acordar e oração',''],['07:00','Livraria da igreja','Até 13:00.'],['13:00','Livre','Almoço e descanso de verdade.'])}
+    else{b.push(['06:00','Acordar e oração',''],['06:40','Taxa na cafeteria','Até 15:00.'],['15:00','Livre','Descansar também é parte do plano.'])}
+    b.push(['16:30','Pedal ou caminhada (opcional)','Leve, pelo fôlego.'+(p>=2?' E 30 min de baixo.':'')]);
+    if(p>=3)b.push(['17:30','Alemão','30 min de aula gravada.']);
+    b.push(['19:30','Planejar a semana','20 min: prioridades e o que cai em cada dia. Ovos cozidos e folhas lavadas pra semana.']);
+    b.push(['22:00','Desacelerar','']);b.push(['22:30','Dormir','']);
+  }
+  return b;
+}
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+
+
+/* estado de tela */
+let tab='hoje',focoSub='C#',tLeft=0,tTotal=0,tSub='',dur=600,tEnd=0;
+const today=()=>new Date();
+const done=(dk,id)=>!!(S.log[dk]&&S.log[dk][id]);
+function toggle(id){const dk=key(today());S.log[dk]=S.log[dk]||{};S.log[dk][id]=!S.log[dk][id];save();render()}
+function dayScore(d){const hs=habitsFor(d,S.phase).filter(h=>!h.opt);const n=hs.filter(h=>done(key(d),h.id)).length;return{n,t:hs.length,p:hs.length?n/hs.length:0}}
+
+function header(){
+  const d=today(),bl=blocks(d,S.phase),nm=d.getHours()*60+d.getMinutes();
+  let ci=-1;bl.forEach((b,i)=>{if(mins(b[0])<=nm)ci=i});
+  const cur=ci>=0?bl[ci]:['','Começo do dia',''],nx=bl[ci+1];
+  const sc=dayScore(d);
+  return `<header><div class="wrap">
+  <div class="top"><span>${DN[d.getDay()]}, ${d.getDate()} de ${MN[d.getMonth()]}</span><button class="chip" data-go="fases">Fase ${S.phase}</button></div>
+  <div class="now"><small>Agora${cur[0]?' · desde '+cur[0]:''}</small><h1>${esc(cur[1])}</h1><p>${esc(cur[2]||'')}</p>${nx?`<p class="status" style="margin-top:8px">Depois: ${nx[0]} · ${esc(nx[1])}</p>`:''}</div>
+  <div class="prog"><span>${sc.n}/${sc.t}</span><div class="bar"><i style="width:${Math.round(sc.p*100)}%"></i></div><span class="status" id="sv" data-sv>${esc(statusText())}</span></div>
+  </div></header>`;
+}
+const TABS=[['hoje','Hoje'],['semana','Semana'],['casa','Casa'],['foco','Foco'],['fases','Fases']];
+function nav(){return `<nav><div class="wrap" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${l}</button>`).join('')}</div></nav>`}
+
+function vHoje(){
+  const d=today(),dk=key(d),bl=blocks(d,S.phase),nm=d.getHours()*60+d.getMinutes();
+  let ci=-1;bl.forEach((b,i)=>{if(mins(b[0])<=nm)ci=i});
+  const hs=habitsFor(d,S.phase);
+  return `<h2>Checklist de hoje</h2>
+  <div>${hs.map(h=>`<button class="hb" role="checkbox" aria-checked="${done(dk,h.id)}" data-h="${h.id}"><span class="box"></span><span class="tx"><b>${esc(h.t)}${h.opt?'<span class="tag">opcional</span>':''}</b><span>${esc(h.m)}</span></span></button>`).join('')}</div>
+  <h2>Agenda</h2>
+  <ul class="list tl">${bl.map((b,i)=>`<li class="${i===ci?'cur':i<ci?'past':''}"><time>${b[0]}</time><div><b>${esc(b[1])}</b>${b[2]?`<span>${esc(b[2])}</span>`:''}</div></li>`).join('')}</ul>`;
+}
+
+function vSemana(){
+  const m=monday(today()),days=[...Array(7)].map((_,i)=>addD(m,i)),tk=key(today());
+  const gym=days.filter(d=>done(key(d),'academia')).length;
+  const past=days.filter(d=>key(d)<=tk),avg=past.length?past.reduce((a,d)=>a+dayScore(d).p,0)/past.length:0;
+  let streak=0;{let d=today();if(dayScore(d).p<.5)d=addD(d,-1);while(dayScore(d).p>=.5&&streak<400){streak++;d=addD(d,-1)}}
+  const row=(id,l)=>`<div class="row"><span>${l}</span><span class="mut">${days.map(d=>done(key(d),id)?'●':habitsFor(d,S.phase).some(h=>h.id===id)?'○':'·').join(' ')}</span></div>`;
+  return `<h2>Esta semana</h2>
+  <div class="week">${days.map(d=>{const s=dayScore(d),f=key(d)>tk;return `<div class="${key(d)===tk?'td':''}"><small>${DS[d.getDay()]}</small><strong>${d.getDate()}</strong><div class="dot"><i style="width:${f?0:Math.round(s.p*100)}%"></i></div></div>`}).join('')}</div>
+  <div class="btns" style="margin-top:16px">
+   <div class="card" style="flex:1;margin:0"><div class="big">${gym}<span style="font-size:20px">/4</span></div><span class="mut">treinos (meta 4, bônus 5)</span></div>
+   <div class="card" style="flex:1;margin:0"><div class="big">${Math.round(avg*100)}%</div><span class="mut">dos hábitos até hoje</span></div>
+   <div class="card" style="flex:1;margin:0"><div class="big">${streak}</div><span class="mut">dias seguidos com 50%+</span></div>
+  </div>
+  <h2>Hábito por dia</h2><p class="mut">Seg → Dom</p>
+  ${row('oracao','Oração')}${row('academia','Academia')}${row('casa','Casa 15 min')}${row('estudo','Estudo')}${S.phase>=2?row('baixo','Baixo')+row('leitura','Leitura'):''}${S.phase>=3?row('alemao','Alemão'):''}${row('dormir','Dormir 22:30')}${row('lazer','Descanso')}
+  <p class="mut" style="margin-top:14px">Dia ruim não é dia zero: a versão mínima de cada hábito conta.</p>`;
+}
+
+function vCasa(){
+  const d=today(),m=monday(d),mk=d.getFullYear()+'-'+pad(d.getMonth()+1);
+  const L=[[1,'Segunda','Lavar roupa (coloca ao chegar, estende depois do treino)'],[2,'Terça','Pano em bancadas e armários'],[3,'Quarta','Aspirar e passar pano no chão'],[4,'Quinta','Só os 15 min (dia de célula)'],[5,'Sexta','Lixo + 2ª máquina de roupa, se precisar'],[6,'Sábado','Faxina: 2 banheiros, roupa de cama, chão todo, varrer a sacada'],[0,'Domingo','Só os 15 min']];
+  const rd=rot(d);
+  return `<h2>Hoje na casa</h2>
+  <div class="card"><b style="font-size:20px">${esc(rd||'Só os 15 min de manutenção')}</b><p class="mut" style="margin:6px 0 0">Todo dia: louça na máquina, guardar o que saiu do lugar, lixo quando encher.</p></div>
+  <h2>Rodízio da semana</h2>
+  ${L.map(([w,n,t])=>{const dd=addD(m,(w+6)%7),ok=w===4||w===0?done(key(dd),'casa'):done(key(dd),'casadia');return `<div class="row"><span><b>${n}</b><br><span class="mut">${esc(t)}</span></span><span class="mut">${key(dd)>key(d)?'':ok?'feito':'—'}</span></div>`}).join('')}
+  <h2>Uma vez por mês</h2>
+  <button class="hb" role="checkbox" aria-checked="${!!S.mensal[mk]}" data-mes="${mk}"><span class="box"></span><span class="tx"><b>Lavar a sacada e limpar as janelas</b><span>Primeiro sábado do mês, junto da faxina</span></span></button>`;
+}
+
+const PLAY='<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true" style="margin-left:4px"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>';
+const PAUSE='<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" fill="currentColor"/></svg>';
+const DUR=[[600,'10 min'],[1500,'25 min'],[2700,'45 min']];
+function vFoco(){
+  const SUB=['C#','SAP','Baixo','Leitura','Alemão'],m=monday(today());
+  const tot={};SUB.forEach(s=>tot[s]=0);
+  for(let i=0;i<7;i++){const f=S.foco[key(addD(m,i))]||{};for(const s in f)tot[s]=(tot[s]||0)+f[s]}
+  const mx=Math.max(60,...Object.values(tot));
+  const run=!!timer||tLeft>0;
+  return `<h2>Timer de foco</h2>
+  <div class="btns" role="group" aria-label="Matéria">${SUB.map(s=>`<button class="btn" aria-pressed="${focoSub===s}" data-sub="${esc(s)}" ${run?'disabled':''}>${esc(s)}</button>`).join('')}</div>
+  <div class="btns" role="group" aria-label="Duração">${DUR.map(([v,l])=>`<button class="btn" aria-pressed="${dur===v}" data-dur="${v}" ${run?'disabled':''}>${l}</button>`).join('')}</div>
+  <div class="timer" id="tm">${fmt(run?tLeft:dur)}</div>
+  <div class="ctl"><button class="play" data-t="${timer?'pause':'play'}" aria-label="${timer?'Pausar':'Iniciar'}">${timer?PAUSE:PLAY}</button>
+  ${run?`<span><b>${esc(tSub)}</b><br><span class="mut">${timer?'rodando':'pausado'}</span></span><button class="btn" data-t="stop" style="margin-left:auto">Encerrar e salvar</button>`:`<span class="mut">10 min é a regra do "só começar". Se quiser parar depois, pode.</span>`}</div>
+  <h2>Minutos nesta semana</h2>
+  ${SUB.map(s=>`<div class="hbar"><span>${esc(s)}</span><div><i style="width:${Math.round(tot[s]/mx*100)}%"></i></div><span class="mut">${tot[s]} min</span></div>`).join('')}`;
+}
+const fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+let actx=null;
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(actx.currentTime+.8)}catch(e){}}
+function startT(sec){wake(true);try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}tTotal=sec;tLeft=sec;tEnd=Date.now()+sec*1000;tSub=focoSub;tick();render()}
+function tick(){clearInterval(timer);timer=setInterval(()=>{tLeft=Math.max(0,Math.ceil((tEnd-Date.now())/1000));const el=document.getElementById('tm');if(el)el.textContent=fmt(tLeft);if(tLeft<=0){beep();finishT()}},500)}
+function finishT(){
+  clearInterval(timer);timer=null;wake(false);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}const m=Math.round((tTotal-Math.max(tLeft,0))/60);tLeft=0;
+  if(m>0){const dk=key(today());S.foco[dk]=S.foco[dk]||{};S.foco[dk][tSub]=(S.foco[dk][tSub]||0)+m;
+    const map={'C#':'estudo','SAP':'estudo','Baixo':'baixo','Leitura':'leitura','Alemão':'alemao'};const id=map[tSub];
+    if(m>=10&&habitsFor(today(),S.phase).some(h=>h.id===id)){S.log[dk]=S.log[dk]||{};S.log[dk][id]=true}
+    save()}
+  render();
+}
+
+function vFases(){
+  const P=[[1,'Fase 1 · a base','Acordar e dormir no horário, oração de manhã, academia 4x, casa em dia e só C# no estudo.'],[2,'Fase 2 · crescer','Entra contrabaixo (ter, sex, sáb, dom), livro antes de dormir e SAP às terças.'],[3,'Fase 3 · completo','Entra o alemão: no carro (se der pra ouvir) e sábado/domingo.']];
+  let s=0,n=0;for(let i=1;i<=7;i++){const sc=dayScore(addD(today(),-i));s+=sc.p;n++}
+  const pc=Math.round(s/n*100),wk=key(monday(today()));
+  return `<h2>Em que fase você está</h2>
+  ${P.map(([k,t,x])=>`<button class="ph" aria-pressed="${S.phase===k}" data-ph="${k}"><b>${t}</b><br><span class="mut">${x}</span></button>`).join('')}
+  <div class="card"><div class="big">${pc}%</div><span class="mut">dos hábitos nos últimos 7 dias. ${pc>=80&&S.phase<3?'Já dá pra subir de fase.':'Sobe de fase quando chegar perto de 80%. Não precisa ser perfeito.'}</span></div>
+  <h2>Planejamento da semana</h2>
+  <p class="mut">Domingo, 20 min: qual é a prioridade da semana e o que pode atrapalhar?</p>
+  <textarea id="pl" aria-label="Planejamento da semana">${esc(S.semana[wk]||'')}</textarea>
+  <h2>Quando a cabeça travar</h2>
+  <ul class="tips">
+   <li><b>Só começar.</b> Você não precisa terminar, só fazer 10 minutos.</li>
+   <li><b>Versão mínima.</b> Dia ruim conta: 1 capítulo, 5 min de escala, só a louça.</li>
+   <li><b>Decide antes.</b> No domingo e na noite anterior, não na hora.</li>
+   <li><b>"É fácil demais" e "não sou capaz"</b> são a mesma desculpa com roupas diferentes. Começa pelo menor passo.</li>
+   <li><b>Descanso está no plano.</b> Quando você descansa no horário de descanso, está cumprindo a rotina.</li>
+  </ul>
+  <h2>Sincronização</h2>
+  <div class="card"><b data-sv>${esc(statusText())}</b><br><span class="mut">${CFG?(lastSync?'Última sincronização: '+new Date(lastSync).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Ainda não sincronizou'):'Os dados ficam só neste aparelho. Para sincronizar com a planilha, abra o link de configuração.'}</span>
+  <div class="btns">${CFG?'<button class="btn" data-sync="1">Sincronizar agora</button><button class="btn" data-desc="1" id="bDesc">Desconectar este aparelho</button>':'<button class="btn" data-setup="1">Conectar à planilha</button>'}</div></div>`;
+}
+
+
+function render(){
+  const V={hoje:vHoje,semana:vSemana,casa:vCasa,foco:vFoco,fases:vFases}[tab];
+  const y=window.scrollY;
+  document.getElementById('app').innerHTML=header()+nav()+`<main><div class="wrap">${V()}</div></main>`;
+  window.scrollTo(0,y);
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();return}
+  if(t.dataset.go){tab=t.dataset.go;render();return}
+  if(t.dataset.h){toggle(t.dataset.h);return}
+  if(t.dataset.mes){S.mensal[t.dataset.mes]=!S.mensal[t.dataset.mes];save();render();return}
+  if(t.dataset.sub){focoSub=t.dataset.sub;render();return}
+  if(t.dataset.ph){S.phase=Number(t.dataset.ph);save();render();return}
+  if(t.dataset.sync){sync(true);return}
+  if(t.dataset.setup){showSetup('');return}
+  if(t.dataset.local){LS.set('sozinho',true);hideSetup();return}
+  if(t.id==='bConectar'){conectar();return}
+  if(t.dataset.desc){
+    if(!desc){desc=true;t.textContent=FILA.length?`Tem ${FILA.length} alteração(ões) não enviada(s). Toque de novo pra desconectar mesmo assim`:'Toque de novo pra confirmar';setTimeout(()=>{desc=false;render()},4000);return}
+    ['cfg','fila','u','ultima'].forEach(k=>{try{localStorage.removeItem('rot_'+k)}catch(e){}});location.reload();return}
+  if(t.dataset.dur){dur=Number(t.dataset.dur);render();return}
+  if(t.dataset.t){const v=t.dataset.t;
+    if(v==='pause'){clearInterval(timer);timer=null;render()}
+    else if(v==='play'){if(tLeft>0){tEnd=Date.now()+tLeft*1000;tick();render()}else startT(dur)}
+    else if(v==='stop')finishT();
+    return}
+});
+
+document.addEventListener('input',e=>{if(e.target.id==='pl'){S.semana[key(monday(today()))]=e.target.value;clearTimeout(syncT);syncT=setTimeout(save,1500)}});
+document.addEventListener('focusout',e=>{if(e.target.id==='pl')save()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(timer)tick();sync();if(!timer)render()}});
+window.addEventListener('online',()=>sync());
+setInterval(()=>{if(!timer&&document.activeElement?.tagName!=='TEXTAREA')render()},60000);
+setInterval(()=>{if(document.visibilityState==='visible')sync()},300000);
+{const a=new URLSearchParams(location.search).get('aba');if(['hoje','semana','casa','foco','fases'].includes(a))tab=a}
+render();
+if(CFG)sync();else if(!LS.get('sozinho',false))showSetup('');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
